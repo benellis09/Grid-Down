@@ -97,7 +97,7 @@
           "add_items": ["bicycle", "brass key"],
           "remove_items": [],
           "flags": ["found the bicycle in the open garage"],
-          "next": "shoulder"
+          "next": "homeowner"
         },
         {
           "label": "Fill your bag with canned goods",
@@ -108,7 +108,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "shoulder"
+          "next": "homeowner"
         },
         {
           "label": "Take only the brass key and move on",
@@ -119,6 +119,45 @@
           "add_items": ["brass key"],
           "remove_items": [],
           "flags": [],
+          "next": "homeowner"
+        }
+      ]
+    },
+    "homeowner": {
+      "title": "The Man on the Lawn",
+      "narrative": "The porch light is still off, but a man is standing at the end of the driveway with a shotgun held low across his body. He is older than you expected, in slippers and a coat over pyjamas. He does not raise the gun. He does not lower it either.\n\n\"That is my garage,\" he says, very quietly. \"My wife is upstairs on oxygen. The power is out, and the tank is running down. So you put back what you took and walk away.\" A screen door opens down the street, then closes again. The dog three streets over has stopped barking.",
+      "choices": [
+        {
+          "label": "Keep your hands where he can see them and talk it out",
+          "detail": "Tell him the truth: the door was open, and you only took what you needed.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"supplies": -10, "morale": -4, "miles": 2, "hours": 1, "energy": -2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["talked down the man on the lawn"],
+          "next": "shoulder"
+        },
+        {
+          "label": "Bolt for the gap between the houses",
+          "detail": "His shout, then a shot, then the dark.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -14, "energy": -10, "morale": -3, "miles": 5, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["ran from the man on the lawn"],
+          "next": "shoulder"
+        },
+        {
+          "label": "Ride the bicycle straight down the driveway",
+          "detail": "You are on the seat before he finishes shouting.",
+          "motor_vehicle": false,
+          "requires": ["bicycle"],
+          "effects": {"health": -3, "energy": -6, "morale": 2, "miles": 10, "hours": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["rode past the man on the lawn"],
           "next": "shoulder"
         }
       ]
@@ -214,7 +253,7 @@
           "add_items": ["gas can"],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "wire"
         },
         {
           "label": "Take the blanket and the picnic basket",
@@ -225,7 +264,7 @@
           "add_items": ["a picnic blanket"],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "wire"
         },
         {
           "label": "Back away before the curtain moves again",
@@ -236,7 +275,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "wire"
         }
       ]
     },
@@ -253,7 +292,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "wire"
         },
         {
           "label": "Push ahead on your own",
@@ -264,7 +303,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "wire"
         },
         {
           "label": "Stop and help the woman with the stroller",
@@ -275,6 +314,45 @@
           "add_items": [],
           "remove_items": [],
           "flags": ["helped the woman with the stroller"],
+          "next": "wire"
+        }
+      ]
+    },
+    "wire": {
+      "title": "The Live Wire",
+      "narrative": "The road climbs toward the overpass. At the top of the rise a power line has come down across both lanes and lies in a shallow puddle, spitting blue-white sparks each time the wind moves it. A man in a trucker's cap is on his hands and knees at the edge of the water with a wooden broom handle, trying to lift the cable aside. His friend is screaming at him to leave it. The cable jumps, and the man goes stiff and quiet, his hand still on the handle.\n\nPeople on the road stop where they are. The sparks light up their faces, white and then dark. The live wire lies between you and the overpass.",
+      "choices": [
+        {
+          "label": "Take hold of his collar and pull him clear",
+          "detail": "One pull. Your boots in the water. Do not think.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -12, "energy": -10, "morale": 6, "miles": 3, "hours": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["pulled a man from the live wire"],
+          "next": "overpass"
+        },
+        {
+          "label": "Shout for everyone to back away and wait for the wind to drop",
+          "detail": "The cable spits and settles. His friend hauls him back by the belt.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -2, "energy": -4, "morale": 2, "miles": 2, "hours": 3},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "overpass"
+        },
+        {
+          "label": "Cross the ditch in the dark and keep moving",
+          "detail": "Cold mud to the knee, and the sparks at your back.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -6, "energy": -8, "morale": -4, "miles": 5, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
           "next": "overpass"
         }
       ]
@@ -370,7 +448,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "worktruck"
+          "next": "dinerfight"
         },
         {
           "label": "Trade your dead phone for supplies",
@@ -393,6 +471,45 @@
           "remove_items": [],
           "flags": [],
           "next": "bridge"
+        }
+      ]
+    },
+    "dinerfight": {
+      "title": "The Knife at the Counter",
+      "narrative": "You are half way through the bowl when the shouting starts. A man at the counter has another man's collar in his fist, and the second man has a knife out of his belt, held low where the tables hide it. The owner is frozen behind the counter with the ladle in her hand. The camp stove hisses where a pot has tipped, and blue flame runs under it. A chair goes over. The room is very small all of a sudden.\n\n\"That is my food,\" the man with the fist says. \"I paid for it.\" The knife comes up an inch.",
+      "choices": [
+        {
+          "label": "Get between them and force the knife arm wide",
+          "detail": "You get a forearm across his wrist. The blade opens your sleeve.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -14, "energy": -8, "morale": 5, "miles": 1, "hours": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["stopped the knife fight at the diner"],
+          "next": "worktruck"
+        },
+        {
+          "label": "Shout to the owner to cut the gas and back away",
+          "detail": "She kills the flame. The two men take it outside, still shouting.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"energy": -4, "morale": 1, "miles": 2, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "worktruck"
+        },
+        {
+          "label": "Pick up your bowl and leave through the kitchen door",
+          "detail": "Let them have their fight. You have miles to walk.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"morale": -3, "miles": 4, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "worktruck"
         }
       ]
     },
@@ -565,7 +682,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "truckstop"
+          "next": "dogs"
         },
         {
           "label": "Take a food box and keep moving",
@@ -576,7 +693,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "truckstop"
+          "next": "dogs"
         },
         {
           "label": "Tell the volunteer who is waiting at home",
@@ -587,6 +704,45 @@
           "add_items": [],
           "remove_items": [],
           "flags": ["told the church who is waiting"],
+          "next": "dogs"
+        }
+      ]
+    },
+    "dogs": {
+      "title": "The Dogs on the South Road",
+      "narrative": "Half a mile south of the church, three dogs come out through a gap in a fence. They do not bark. The big one lowers its head, and the other two spread out along the shoulder, one to the left and one behind you. The house they came from is dark. Nobody comes out to call them home.\n\nYour bag is heavy on your shoulder. The road ahead is open, but they are faster than you.",
+      "choices": [
+        {
+          "label": "Ride the bicycle straight at them",
+          "detail": "Bell ringing, front wheel high. The big dog breaks first.",
+          "motor_vehicle": false,
+          "requires": ["bicycle"],
+          "effects": {"energy": -5, "morale": 3, "miles": 10, "hours": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["rode clear of the dogs"],
+          "next": "truckstop"
+        },
+        {
+          "label": "Throw them the food from your bag",
+          "detail": "Toss it wide into the weeds and keep walking, slowly.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"supplies": -15, "morale": -2, "miles": 4, "hours": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "truckstop"
+        },
+        {
+          "label": "Climb the fence and run for the road",
+          "detail": "Teeth catch your sleeve. You tear free and run.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -12, "energy": -12, "morale": -2, "miles": 8, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
           "next": "truckstop"
         }
       ]
@@ -721,7 +877,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "home_streets"
+          "next": "fire"
         },
         {
           "label": "Rest against the tower leg, then go on",
@@ -732,7 +888,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "home_streets"
+          "next": "fire"
         },
         {
           "label": "Cut through the school yard",
@@ -740,6 +896,45 @@
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 38, "hours": 5, "energy": -11, "health": -2, "morale": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "fire"
+        }
+      ]
+    },
+    "fire": {
+      "title": "The Fire on the Next Street",
+      "narrative": "Smoke rolls across the next street in a low black sheet, orange underneath. A house is burning: not a candle or a generator, but a whole front room, the porch roof already curling. A man on the lawn screams that his father is still inside. A red fuel can sits on the porch step, swelling in the heat. The neighbours stand at the kerb in coats, holding their own children back. Somewhere inside, glass breaks.\n\nA window on the side of the house is still dark. The heat pushes at your face even from across the road.",
+      "choices": [
+        {
+          "label": "Run to the porch and kick the door in",
+          "detail": "Smoke hits you like a wall. You keep low and keep calling.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -16, "energy": -12, "morale": 7, "miles": 3, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["went into the burning house"],
+          "next": "home_streets"
+        },
+        {
+          "label": "Shout for the old man and throw a stone at the side window",
+          "detail": "The glass breaks. A voice answers from the dark on the far side.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"energy": -6, "health": -2, "morale": 3, "miles": 4, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["called into the burning house"],
+          "next": "home_streets"
+        },
+        {
+          "label": "Keep low behind the garden wall and move past",
+          "detail": "The heat pushes at your face. You do not stop.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"health": -7, "energy": -8, "morale": -4, "miles": 5, "hours": 2},
           "add_items": [],
           "remove_items": [],
           "flags": [],
