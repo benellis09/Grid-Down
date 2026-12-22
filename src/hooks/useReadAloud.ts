@@ -159,7 +159,15 @@ export function useReadAloud() {
       } catch (err) {
         if (run !== runRef.current) return;
         stop();
-        setError(controller.signal.aborted ? "Narration preparation took too long. Please try again." : err instanceof Error ? err.message : "Could not prepare narration.");
+        setError(
+          controller.signal.aborted
+            ? "Narration preparation took too long. Please try again."
+            : err instanceof TypeError
+              ? "Read aloud needs the server. It is not available offline."
+              : err instanceof Error
+                ? err.message
+                : "Could not prepare narration."
+        );
       } finally {
         clearTimeout(timer);
         if (run === runRef.current) requestRef.current = null;

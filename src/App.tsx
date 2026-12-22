@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { Landing } from "@/components/Landing";
 import { Game } from "@/components/Game";
+import {
+  choose as chooseOnBackend,
+  createRun as createRunOnBackend,
+  deleteRun as deleteRunOnBackend,
+  deleteSave as deleteSaveOnBackend,
+  detectBackend,
+  getRun,
+  listAllSaves,
+  listRuns as listRunsOnBackend,
+  resumeSave as resumeSaveOnBackend,
+} from "@/lib/backend";
 import type { NewRunPayload, Run, RunBundle, SavePoint } from "@/types";
 
 function App() {
@@ -9,29 +20,28 @@ function App() {
   const [loadingRuns, setLoadingRuns] = useState(true);
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
   const [bundle, setBundle] = useState<RunBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadRuns = useCallback(async () => {
     setLoadingRuns(true);
     try {
-      const res = await fetch("/api/runs");
-      const data = await res.json();
-      setRuns(data.runs ?? []);
+      setRuns(await listRunsOnBackend());
     } catch {
       setError("Could not reach the server.");
     } finally {
       setLoadingRuns(false);
     }
     try {
-      const res = await fetch("/api/saves");
-      if (res.ok) setSaves((await res.json()).saves ?? []);
+      setSaves(await listAllSaves());
     } catch {
       // Chapters are optional on the page; keep the last list if the request fails.
     }
   }, []);
 
   useEffect(() => {
+    detectBackend().then((mode) => setOffline(mode === "offline"));
     loadRuns();
   }, [loadRuns]);
 
@@ -45,13 +55,7 @@ function App() {
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/api/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("create failed");
-      const data: RunBundle = await res.json();
+      const data = await createRunOnBackend(payload);
       setBundle(data);
       window.history.replaceState({}, "", `?run=${data.run.id}`);
       loadRuns();
@@ -65,9 +69,7 @@ function App() {
   const resumeRun = async (id: string) => {
     setError(null);
     try {
-      const res = await fetch(`/api/runs/${id}`);
-      if (!res.ok) throw new Error("not found");
-      const data: RunBundle = await res.json();
+      const data = await getRun(id);
       setBundle(data);
       window.history.replaceState({}, "", `?run=${data.run.id}`);
     } catch {
@@ -78,7 +80,7 @@ function App() {
   const deleteRun = async (id: string) => {
     setRuns((prev) => prev.filter((r) => r.id !== id));
     try {
-      await fetch(`/api/runs/${id}`, { method: "DELETE" });
+      await deleteRunOnBackend(id);
     } catch {
       setError("Could not delete that journey.");
     }
@@ -88,9 +90,7 @@ function App() {
   const resumeSave = async (saveId: number) => {
     setError(null);
     try {
-      const res = await fetch(`/api/saves/${saveId}/resume`, { method: "POST" });
-      if (!res.ok) throw new Error("resume failed");
-      const data: RunBundle = await res.json();
+      const data = await resumeSaveOnBackend(saveId);
       setBundle(data);
       window.history.replaceState({}, "", `?run=${data.run.id}`);
       loadRuns();
@@ -102,7 +102,7 @@ function App() {
   const deleteSave = async (id: number) => {
     setSaves((prev) => prev.filter((s) => s.id !== id));
     try {
-      await fetch(`/api/saves/${id}`, { method: "DELETE" });
+      await deleteSaveOnBackend(id);
     } catch {
       setError("Could not delete that chapter.");
     }
@@ -114,13 +114,7 @@ function App() {
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/runs/${bundle.run.id}/choose`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ index }),
-      });
-      if (!res.ok) throw new Error("choose failed");
-      setBundle(await res.json());
+      setBundle(await chooseOnBackend(bundle.run.id, index));
     } catch {
       setError("The road stalled. Try that choice again.");
     } finally {
@@ -141,6 +135,7 @@ function App() {
           run={bundle.run}
           scenes={bundle.scenes}
           busy={busy}
+          offline={offline}
           onChoose={choose}
           onExit={exit}
           onRestart={exit}
@@ -152,6 +147,7 @@ function App() {
           saves={saves}
           loadingRuns={loadingRuns}
           creating={creating}
+          offline={offline}
           onCreate={createRun}
           onResume={resumeRun}
           onResumeSave={resumeSave}
@@ -161,7 +157,7 @@ function App() {
       )}
 
       {error && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-destructive/40 bg-card px-4 py-2 text-[12px] text-destructive shadow-lg">
+        <div className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full border border-destructive/40 bg-card px-4 py-2 text-center text-[12px] text-destructive shadow-lg">
           {error}
         </div>
       )}

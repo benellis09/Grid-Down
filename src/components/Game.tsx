@@ -5,6 +5,7 @@ import {
   Clock,
   Footprints,
   Loader2,
+  Lock,
   Mic,
   MapPin,
   Package,
@@ -24,6 +25,7 @@ interface GameProps {
   run: Run;
   scenes: Scene[];
   busy: boolean;
+  offline?: boolean;
   onChoose: (index: number) => void;
   onExit: () => void;
   onRestart: () => void;
@@ -32,13 +34,38 @@ interface GameProps {
 
 const OPTION_WORDS = ["Option one", "Option two", "Option three"];
 
+// Useful items and what they do. Keep in sync with item_rules.py.
+const ITEM_HINTS: Record<string, string> = {
+  bicycle: "+8 mi each time you travel toward home. Left behind if you drive",
+  "gas can": "+15 mi once, on a drive or other motor vehicle",
+  "brass key": "Opens one locked door",
+  crowbar: "Forces open any door or lock. Never breaks",
+};
+
+function itemHint(item: string): string | undefined {
+  const name = item.toLowerCase();
+  const key = Object.keys(ITEM_HINTS).find((k) => name.includes(k));
+  return key ? ITEM_HINTS[key] : undefined;
+}
+
+function carries(inventory: string[], need: string): boolean {
+  return inventory.some((item) => item.toLowerCase().includes(need.toLowerCase()));
+}
+
+// Useful items a choice needs that the player does not carry.
+function missingItems(choice: Choice, inventory: string[]): string[] {
+  return (choice.requires ?? []).filter((need) => !carries(inventory, need));
+}
+
 // What the narrator says: the scene, then the options, then silence until the player picks.
-function sceneSpeech(scene: Scene): string {
+function sceneSpeech(scene: Scene, inventory: string[]): string {
   const parts = [`${scene.title}.`, scene.narrative];
   if (scene.choices.length > 0) {
     parts.push("What do you do?");
     scene.choices.forEach((choice, i) => {
-      parts.push(`${OPTION_WORDS[i] ?? `Option ${i + 1}`}: ${choice.label}.`);
+      const missing = missingItems(choice, inventory);
+      const lockNote = missing.length > 0 ? ` (locked, needs ${missing.join(" and ")})` : "";
+      parts.push(`${OPTION_WORDS[i] ?? `Option ${i + 1}`}${lockNote}: ${choice.label}.`);
     });
   }
   return parts.join(" ");
@@ -87,27 +114,32 @@ function EffectChips({ effects }: { effects: Effects }) {
 function ChoiceButton({
   choice,
   index,
+  missing,
   disabled,
   onSelect,
 }: {
   choice: Choice;
   index: number;
+  missing: string[];
   disabled: boolean;
   onSelect: () => void;
 }) {
+  const requires = choice.requires ?? [];
+  const locked = missing.length > 0;
   return (
     <button
       onClick={onSelect}
       disabled={disabled}
       className={cn(
-        "group w-full rounded-xl border border-border bg-card/50 px-5 py-4 text-left transition-all",
+        "group w-full rounded-xl border border-border bg-card/50 px-4 py-4 text-left transition-all sm:px-5",
         "hover:border-primary/50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        "disabled:cursor-not-allowed disabled:opacity-40"
+        "disabled:cursor-not-allowed disabled:opacity-40",
+        locked && "border-dashed hover:border-border hover:bg-card/50"
       )}
     >
       <div className="flex items-start gap-3">
         <span className="font-mono-tight mt-0.5 text-[11px] text-muted-foreground transition-colors group-hover:text-primary">
-          {String(index + 1).padStart(2, "0")}
+          {locked ? <Lock className="h-3.5 w-3.5" aria-hidden /> : String(index + 1).padStart(2, "0")}
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-medium leading-snug">{choice.label}</div>
@@ -115,6 +147,18 @@ function ChoiceButton({
             <div className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
               {choice.detail}
             </div>
+          )}
+          {locked ? (
+            <div className="mt-1.5 flex items-center gap-1.5 text-[12px] text-destructive/90">
+              <Lock className="h-3 w-3 shrink-0" aria-hidden />
+              Locked. Needs {missing.join(" and ")}.
+            </div>
+          ) : (
+            requires.length > 0 && (
+              <div className="mt-1.5 text-[12px] text-primary/80">
+                Uses {requires.join(" and ")}.
+              </div>
+            )
           )}
           <EffectChips effects={choice.effects} />
         </div>
@@ -158,7 +202,7 @@ function HistoryEntry({ scene }: { scene: Scene }) {
   );
 }
 
-export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeSave }: GameProps) {
+export function Game({ run, scenes, busy, offline, onChoose, onExit, onRestart, onResumeSave }: GameProps) {
   const current = scenes[scenes.length - 1];
   const history = scenes.slice(0, -1);
   const ended = run.status === "ended";
@@ -179,9 +223,9 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
       readAloud.resume();
       return;
     }
-    const count = current?.choices.length ?? 0;
-    if (ended || busy || command.index >= count) return;
+    if (!current || ended || busy || command.index >= current.choices.length) return;
     if (readAloud.isNarrating()) return;
+    if (missingItems(current.choices[command.index], run.inventory).length > 0) return;
     onChoose(command.index);
   };
   const voiceInput = useVoiceInput(handleVoice);
@@ -193,10 +237,10 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
   // Read each new scene and its options aloud, then wait for the player. Cleanup cancels speech when the scene changes, the toggle goes off, or the screen unmounts.
   useEffect(() => {
     if (!readEnabled || !current) return;
-    if (manuallyStartedScene.current !== current) speakScene(sceneSpeech(current));
+    if (manuallyStartedScene.current !== current) speakScene(sceneSpeech(current, run.inventory));
     manuallyStartedScene.current = null;
     return () => stopSpeaking();
-  }, [readEnabled, current, speakScene, stopSpeaking]);
+  }, [readEnabled, current, run.inventory, speakScene, stopSpeaking]);
 
   const narratorState: "off" | "idle" | "preparing" | "playing" | "paused" = !readEnabled
     ? "off"
@@ -212,7 +256,7 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
   const onNarratorEnabledChange = (value: boolean) => {
     if (value && current) {
       manuallyStartedScene.current = current;
-      speakScene(sceneSpeech(current));
+      speakScene(sceneSpeech(current, run.inventory));
     }
     readAloud.setEnabled(value);
   };
@@ -229,7 +273,7 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
       readAloud.pause();
       return;
     }
-    if (current) speakScene(sceneSpeech(current));
+    if (current) speakScene(sceneSpeech(current, run.inventory));
   };
 
   const progress = Math.round(((190 - run.distance_miles) / 190) * 100);
@@ -242,23 +286,28 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
         aria-hidden
         className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-[0.07]"
       />
-      <div className="relative mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
-        <div className="flex items-center justify-between">
+      <div className="relative mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+        <div className="flex items-center justify-between pr-36">
           <Button variant="ghost" size="sm" className="-ml-2 gap-1.5 text-muted-foreground" onClick={onExit}>
             <ArrowLeft className="h-3.5 w-3.5" />
             Journeys
           </Button>
-          <div className="font-mono-tight flex items-center gap-4 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-3 w-3" />
-              Day {run.day} · {String(run.hour).padStart(2, "0")}:00
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Footprints className="h-3 w-3" />
-              {run.distance_miles} mi
-            </span>
-          </div>
         </div>
+        <div className="font-mono-tight mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Clock className="h-3 w-3" />
+            Day {run.day} · {String(run.hour).padStart(2, "0")}:00
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Footprints className="h-3 w-3" />
+            {run.distance_miles} mi
+          </span>
+        </div>
+        {offline && (
+          <p className="mt-2 text-[11px] text-muted-foreground/80">
+            Offline. This journey is saved on this device.
+          </p>
+        )}
 
         <ReadAloudControls
           supported={readAloud.supported}
@@ -277,7 +326,7 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
         />
 
         {voiceInput.enabled && (
-          <div className="fixed bottom-4 left-1/2 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-[12px] shadow-lg backdrop-blur">
+          <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card/90 px-4 py-2 text-[12px] shadow-lg backdrop-blur">
             <Mic
               className={cn(
                 "h-3.5 w-3.5 shrink-0",
@@ -300,7 +349,7 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
         )}
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
-          <aside className="space-y-6 lg:sticky lg:top-8 lg:self-start">
+          <aside className="order-2 space-y-6 lg:order-1 lg:sticky lg:top-8 lg:self-start">
             <div>
               <div className="font-display text-lg leading-tight">{run.player_name}</div>
               <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground">
@@ -341,11 +390,19 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
                 {run.inventory.length === 0 ? (
                   <li className="text-[12px] text-muted-foreground/70">Nothing left.</li>
                 ) : (
-                  run.inventory.map((item) => (
-                    <li key={item} className="text-[12px] leading-relaxed text-foreground/70">
-                      · {item}
-                    </li>
-                  ))
+                  run.inventory.map((item) => {
+                    const hint = itemHint(item);
+                    return (
+                      <li key={item} className="text-[12px] leading-relaxed text-foreground/70">
+                        · {item}
+                        {hint && (
+                          <span className="block pl-3 text-[11px] leading-snug text-primary/80">
+                            {hint}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })
                 )}
               </ul>
             </div>
@@ -359,7 +416,7 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
             )}
           </aside>
 
-          <main ref={narrativeRef} className="min-w-0">
+          <main ref={narrativeRef} className="order-1 min-w-0 lg:order-2">
             {current && (
               <article key={current.seq} className="fade-up">
                 <div className="font-mono-tight text-[10px] uppercase tracking-[0.24em] text-primary">
@@ -412,15 +469,19 @@ export function Game({ run, scenes, busy, onChoose, onExit, onRestart, onResumeS
                 <div className="text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
                   What do you do?
                 </div>
-                {current?.choices.map((choice, i) => (
-                  <ChoiceButton
-                    key={`${current.seq}-${i}`}
-                    choice={choice}
-                    index={i}
-                    disabled={busy}
-                    onSelect={() => onChoose(i)}
-                  />
-                ))}
+                {current?.choices.map((choice, i) => {
+                  const missing = missingItems(choice, run.inventory);
+                  return (
+                    <ChoiceButton
+                      key={`${current.seq}-${i}`}
+                      choice={choice}
+                      index={i}
+                      missing={missing}
+                      disabled={busy || missing.length > 0}
+                      onSelect={() => onChoose(i)}
+                    />
+                  );
+                })}
                 {busy && (
                   <div className="flex items-center gap-2 px-1 pt-2 text-[12px] text-muted-foreground">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

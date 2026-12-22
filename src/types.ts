@@ -10,10 +10,13 @@ export interface Effects {
 export interface Choice {
   label: string;
   detail: string;
+  motor_vehicle?: boolean;
+  requires?: string[];
   effects: Effects;
   add_items: string[];
   remove_items: string[];
   flags: string[];
+  next?: string;
 }
 
 export interface Scene {

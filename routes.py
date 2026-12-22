@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import db
+import item_rules
 import narration
 import story
 
@@ -41,11 +42,14 @@ def _apply_effects(run: dict, choice: dict) -> dict:
     effects = choice.get("effects") or {}
     inventory = list(run.get("inventory") or [])
     for item in choice.get("remove_items") or []:
-        if item in inventory:
-            inventory.remove(item)
+        inventory = item_rules.remove_from_inventory(inventory, item)
     for item in choice.get("add_items") or []:
-        if item not in inventory:
-            inventory.append(item)
+        item_rules.add_to_inventory(inventory, item)
+    # Keys, tools and fuel that make a choice possible are spent when the choice is taken.
+    for name in choice.get("requires") or []:
+        useful = item_rules.canonical_item(name)
+        if useful and item_rules.USEFUL_ITEMS[useful]["consumed_on_use"]:
+            inventory = item_rules.remove_from_inventory(inventory, useful)
 
     flags = list(run.get("flags") or [])
     for flag in choice.get("flags") or []:
@@ -211,6 +215,9 @@ def create_app(static_dir: str) -> FastAPI:
             raise HTTPException(status_code=400, detail="Invalid choice")
 
         choice = choices[payload.index]
+        missing = item_rules.missing_requirements(run.get("inventory") or [], choice.get("requires") or [])
+        if missing:
+            raise HTTPException(status_code=409, detail=f"You need: {', '.join(missing)}")
         db.record_choice(run_id, current["seq"], payload.index, choice["label"])
 
         updated = db.update_run(run_id, _apply_effects(run, choice))

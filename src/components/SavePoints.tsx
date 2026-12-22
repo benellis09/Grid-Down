@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { createRunSave, deleteSave, listRunSaves } from "@/lib/backend";
 import type { SavePoint } from "@/types";
 
 interface SavePointsProps {
@@ -27,8 +28,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
 
   const loadSaves = useCallback(async () => {
     try {
-      const res = await fetch(`/api/runs/${runId}/saves`);
-      if (res.ok) setSaves((await res.json()).saves ?? []);
+      setSaves(await listRunSaves(runId));
     } catch {
       // Keep the list as it was if the server is unreachable.
     }
@@ -41,12 +41,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
   const submit = async () => {
     setSaving(true);
     try {
-      const res = await fetch(`/api/runs/${runId}/saves`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim() || defaultName }),
-      });
-      if (!res.ok) throw new Error("save failed");
+      await createRunSave(runId, name.trim() || defaultName);
       setOpen(false);
       setMessage("Saved");
       await loadSaves();
@@ -60,7 +55,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
   const remove = async (id: number) => {
     setSaves((prev) => prev.filter((s) => s.id !== id));
     try {
-      await fetch(`/api/saves/${id}`, { method: "DELETE" });
+      await deleteSave(id);
     } finally {
       loadSaves();
     }
@@ -73,7 +68,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
         <Button
           variant="outline"
           size="sm"
-          className="h-7 gap-1.5 px-2.5 text-[11px]"
+          className="h-8 gap-1.5 px-2.5 text-[11px]"
           onClick={() => {
             setName(defaultName);
             setMessage(null);
@@ -105,7 +100,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7"
+                className="h-8 w-8"
                 onClick={() => onResume(save.id)}
                 aria-label={`Resume ${save.name}`}
                 title="Resume from this save"
@@ -115,7 +110,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                className="h-8 w-8 text-muted-foreground hover:text-destructive"
                 onClick={() => remove(save.id)}
                 aria-label={`Delete ${save.name}`}
                 title="Delete save"
@@ -128,7 +123,7 @@ export function SavePoints({ runId, defaultName, onResume }: SavePointsProps) {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle>Save this point</DialogTitle>
             <DialogDescription>
