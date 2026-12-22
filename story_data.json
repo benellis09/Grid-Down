@@ -30,7 +30,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "garage"
+          "next": "street"
         },
         {
           "label": "Join the walkers on the shoulder",
@@ -123,6 +123,45 @@
         }
       ]
     },
+    "street": {
+      "title": "The Street With No Lights",
+      "narrative": "The subdivision has no streetlights, so the dark comes down between the houses like water. Lawns run into one another. Someone has dragged a grill to the end of a driveway and is cooking whatever was left in the freezer. Candles sit in jam jars along a porch rail. A man with a flashlight writes names on a legal pad: who is home, who is not, who has a generator.\n\nA woman with two children asks if you have seen a man in a red cap. A boy on a bike too small for him watches you from the end of the block. Nobody here is staying put tonight, and everybody is being kind about it.",
+      "choices": [
+        {
+          "label": "Ask the family with the grill for directions",
+          "detail": "A warm word, half a burger, and the quickest way through.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"supplies": 8, "morale": 5, "miles": 3, "hours": 2, "energy": -3},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["asked the neighbours on the dark street"],
+          "next": "garage"
+        },
+        {
+          "label": "Keep to the edge of the lawns",
+          "detail": "Head down, steady walk, no stopping.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 7, "hours": 3, "energy": -8, "morale": -1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "garage"
+        },
+        {
+          "label": "Take the man's directions to the overpass",
+          "detail": "He knows a path behind the school that cuts out the subdivision.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 9, "hours": 3, "energy": -8, "morale": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["asked the neighbours on the dark street"],
+          "next": "overpass"
+        }
+      ]
+    },
     "shoulder": {
       "title": "The Shoulder of the Road",
       "narrative": "Six miles of stopped cars stretch ahead of you, headlights dead, doors standing open. People walk between the lanes with bundles on their backs. A man in a pickup has given up and sleeps across the front seat. An open sedan sits alone on the gravel, trunk gaping.\n\nNobody looks at anybody too closely. A family in a minivan passes one bottle of water between three children. The mother catches your eye, then looks away, as if asking is not a thing she allows herself to do.",
@@ -132,11 +171,11 @@
           "detail": "Distance matters more than company.",
           "motor_vehicle": false,
           "requires": [],
-          "effects": {"miles": 12, "hours": 4, "energy": -12, "morale": -2},
+          "effects": {"miles": 5, "hours": 2, "energy": -5, "morale": -2},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "walkers"
         },
         {
           "label": "Search the open sedan",
@@ -201,6 +240,45 @@
         }
       ]
     },
+    "walkers": {
+      "title": "The Line of Walkers",
+      "narrative": "Ahead of you the stopped cars give out and the road becomes a river of people. They walk in ones and twos and families, bags on shoulders, children asleep against coats. Nobody talks much. The road is so quiet you can hear a dog panting. A man in a rain jacket walks with an old dog on a rope; the dog keeps looking back at the cars as if they might start again.\n\nNear the guardrail, a woman is trying to push a stroller with a cracked front wheel. People step around her without stopping, not from meanness but because everyone is carrying something already. The dark line of the overpass is ahead, where the road climbs out of the valley.",
+      "choices": [
+        {
+          "label": "Fall in with the man and his old dog",
+          "detail": "He knows these roads and walks at a steady pace.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 9, "hours": 3, "energy": -8, "morale": 3},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "overpass"
+        },
+        {
+          "label": "Push ahead on your own",
+          "detail": "Faster, and no one to slow you down.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 12, "hours": 3, "energy": -12, "morale": -2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "overpass"
+        },
+        {
+          "label": "Stop and help the woman with the stroller",
+          "detail": "You take the front of the stroller and lift until the wheel rolls again.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"energy": -6, "health": -1, "morale": 7, "miles": 7, "hours": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": ["helped the woman with the stroller"],
+          "next": "overpass"
+        }
+      ]
+    },
     "overpass": {
       "title": "Rain on the Overpass",
       "narrative": "The overpass gives you a view of the whole valley and none of it is lit. Somewhere down there is the road home, past a crossroads where a diner sign still has one letter glowing off a car battery, a farmhouse with smoke climbing from its chimney, and a river running high and brown across the old bridge. The rain arrives sideways and finds the gap between your collar and your neck.\n\nUnder the bridge, a small group has made a fire out of a broken pallet. They have room by it. They also have a clear view of your bag.",
@@ -228,15 +306,54 @@
           "next": "bridge"
         },
         {
-          "label": "Cut across the fields toward the farmhouse",
+          "label": "Cut across the fields",
           "detail": "A chimney is a promise of something warm.",
           "motor_vehicle": false,
           "requires": [],
-          "effects": {"miles": 12, "hours": 4, "energy": -12, "health": -2},
+          "effects": {"miles": 4, "hours": 1, "energy": -5, "health": -1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "fields"
+        }
+      ]
+    },
+    "fields": {
+      "title": "The Wet Fields",
+      "narrative": "The fields are wetter than they looked from the overpass. Grass pulls at your shoes. An irrigation ditch runs full and black through the middle of them, and you follow its bank because the flat ground is easier. Ahead there are three lights: the woodsmoke glow of a farmhouse chimney, one yellow letter of the diner sign off by the crossroads, and the low dark line of trees where the river is running high.\n\nA tractor stands in the field with its door open, as if the driver stepped off for a minute an hour ago. The sky has gone from old iron to true night. The rain has stopped, which is the first mercy in a while.",
+      "choices": [
+        {
+          "label": "Follow the woodsmoke to the farmhouse",
+          "detail": "Warm air, a lit window, people inside.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 11, "hours": 4, "energy": -10, "health": -1},
           "add_items": [],
           "remove_items": [],
           "flags": [],
           "next": "farmhouse"
+        },
+        {
+          "label": "Head for the one lit letter of the diner sign",
+          "detail": "The crossroads is closer than the chimney.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 8, "hours": 3, "energy": -8, "morale": 1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "diner"
+        },
+        {
+          "label": "Keep to the tree line above the river",
+          "detail": "If the bridge is still there, it is that way.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 11, "hours": 4, "energy": -11},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "bridge"
         }
       ]
     },
@@ -370,7 +487,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": ["waded the flooded river"],
-          "next": "church"
+          "next": "bank"
         },
         {
           "label": "Ride the bicycle across the rail bridge",
@@ -381,7 +498,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "church"
+          "next": "bank"
         },
         {
           "label": "Pry open the padlocked footbridge gate",
@@ -392,7 +509,46 @@
           "add_items": [],
           "remove_items": [],
           "flags": ["pried open the footbridge gate"],
+          "next": "bank"
+        }
+      ]
+    },
+    "bank": {
+      "title": "The Far Bank",
+      "narrative": "The far bank is higher ground: a strip of wet grass, a low stone wall, and the first dark houses on the town side. Behind you the river keeps moving, loud in the dark. The church steeple stands close now, and the basement windows glow warm and yellow through the wet glass. Farther off to the south, a big square canopy hangs over the highway like a dead sign: the truck stop.\n\nYour legs are shaking. The wall is low enough to sit on. Somewhere a screen door bangs, and a woman's voice calls a name twice.",
+      "choices": [
+        {
+          "label": "Climb toward the candlelit church",
+          "detail": "Warm, dry, and guarded. There is room in the basement.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 6, "hours": 2, "energy": -4, "morale": 2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
           "next": "church"
+        },
+        {
+          "label": "Rest against the stone wall for a minute",
+          "detail": "Just long enough to stop shaking. Then the church.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"energy": 8, "health": 4, "morale": 3, "supplies": -2, "miles": 4, "hours": 3},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "church"
+        },
+        {
+          "label": "Follow the river road toward the truck stop",
+          "detail": "Skip the church. The pickup is south of here.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 9, "hours": 3, "energy": -7},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "truckstop"
         }
       ]
     },
@@ -466,7 +622,46 @@
           "detail": "No engine, no noise. Just your feet.",
           "motor_vehicle": false,
           "requires": [],
-          "effects": {"miles": 16, "hours": 5, "energy": -12, "morale": -2},
+          "effects": {"miles": 6, "hours": 2, "energy": -6, "morale": -1},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "tracks"
+        }
+      ]
+    },
+    "tracks": {
+      "title": "The Rail Crossing",
+      "narrative": "The old highway meets a rail crossing out in the dark. The crossing lights are dead. A freight train stands still on the far track, thirty cars long, with nobody on it. A signal shack leans beside the road with its door hanging open, and inside there is a bench and a hand-cranked lantern.\n\nThe rails run straight and flat toward town, where the dark shape of the water tower stands against the sky. The highway bends away to the right through black fields. It is the kind of choice that wastes time if you think about it too long.",
+      "choices": [
+        {
+          "label": "Follow the rails toward the county line",
+          "detail": "Straight and flat. The rails come out by the old Marlowe sign.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 11, "hours": 4, "energy": -10, "morale": 3},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "county_line"
+        },
+        {
+          "label": "Stay on the old highway",
+          "detail": "The road you know, all the way to the sign.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"miles": 10, "hours": 4, "energy": -11, "morale": -2},
+          "add_items": [],
+          "remove_items": [],
+          "flags": [],
+          "next": "county_line"
+        },
+        {
+          "label": "Rest in the signal shack, then follow the highway",
+          "detail": "A few minutes on a bench, out of the wind.",
+          "motor_vehicle": false,
+          "requires": [],
+          "effects": {"energy": 9, "health": 3, "morale": 2, "supplies": -2, "miles": 8, "hours": 6},
           "add_items": [],
           "remove_items": [],
           "flags": [],
