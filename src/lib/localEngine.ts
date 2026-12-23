@@ -279,8 +279,17 @@ function applyEffects(run: Run, choice: Choice): Partial<Run> {
   };
 }
 
-function outcome(run: Pick<Run, "distance_miles" | "health" | "morale">): string | null {
-  if (run.distance_miles <= 0) return "home";
+function isFrontStep(scene: { title: string }): boolean {
+  return scene.title === (story.scenes.porch?.title ?? "The Front Step");
+}
+
+function outcome(run: Pick<Run, "distance_miles" | "health" | "morale">, atFrontStep = false): string | null {
+  if (run.distance_miles <= 0) {
+    // The road home ends only at the front step. Keep one mile in hand
+    // so that fast routes still play the last scenes before the door.
+    if (atFrontStep) return "home";
+    run.distance_miles = 1;
+  }
   if (run.health <= 0) return "dead";
   if (run.morale <= 0) return "giveup";
   return null;
@@ -459,7 +468,7 @@ export async function localChoose(runId: string, index: number): Promise<RunBund
   current.chosen_text = choice.label;
 
   const updated: Run = { ...entry.run, ...applyEffects(entry.run, choice), updated_at: nowIso() };
-  const result = outcome(updated);
+  const result = outcome(updated, isFrontStep(current));
   const seq = current.seq + 1;
 
   if (result) {

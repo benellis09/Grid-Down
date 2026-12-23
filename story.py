@@ -98,6 +98,11 @@ def opening_scene(run: dict) -> dict:
     return _scene_for(load_story()["start"], run)
 
 
+def is_front_step(scene: dict) -> bool:
+    """True when the scene is the last step before the door."""
+    return scene.get("title") == load_story()["scenes"]["porch"]["title"]
+
+
 # Older story data ended at one scene called "last_mile". Saved choices may still name it.
 _LEGACY_NEXT = {"last_mile": "county_line"}
 

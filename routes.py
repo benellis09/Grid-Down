@@ -90,9 +90,13 @@ def _apply_effects(run: dict, choice: dict) -> dict:
     }
 
 
-def _outcome(run: dict) -> str | None:
+def _outcome(run: dict, at_front_step: bool = False) -> str | None:
     if run["distance_miles"] <= 0:
-        return "home"
+        # The road home ends only at the front step. Keep one mile in hand
+        # so that fast routes still play the last scenes before the door.
+        if at_front_step:
+            return "home"
+        run["distance_miles"] = 1
     if run["health"] <= 0:
         return "dead"
     if run["morale"] <= 0:
@@ -221,7 +225,7 @@ def create_app(static_dir: str) -> FastAPI:
         db.record_choice(run_id, current["seq"], payload.index, choice["label"])
 
         updated = db.update_run(run_id, _apply_effects(run, choice))
-        outcome = _outcome(updated)
+        outcome = _outcome(updated, story.is_front_step(current))
 
         if outcome:
             try:
