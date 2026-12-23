@@ -33,15 +33,15 @@
           "next": "street"
         },
         {
-          "label": "Join the walkers on the shoulder",
-          "detail": "Safety in numbers, and no news but the bad kind.",
+          "label": "Follow the walkers off the highway",
+          "detail": "The crowd is heading for the dark houses. One garage door stands open.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 10, "hours": 3, "energy": -9},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "shoulder"
+          "next": "garage"
         }
       ]
     },
@@ -72,15 +72,15 @@
           "next": "garage"
         },
         {
-          "label": "Take the map and head for the overpass",
-          "detail": "The crowd is moving that way. So are you.",
+          "label": "Take the map and cut through the houses",
+          "detail": "Ray's map shows a shortcut through the dark subdivision.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 8, "hours": 3, "energy": -8, "morale": 2},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "overpass"
+          "next": "garage"
         }
       ]
     },
@@ -189,15 +189,15 @@
           "next": "garage"
         },
         {
-          "label": "Take the man's directions to the overpass",
-          "detail": "He knows a path behind the school that cuts out the subdivision.",
+          "label": "Take the man's directions through the back yards",
+          "detail": "He knows a path behind the school that comes out by the open garage.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 9, "hours": 3, "energy": -8, "morale": 2},
           "add_items": [],
           "remove_items": [],
           "flags": ["asked the neighbours on the dark street"],
-          "next": "overpass"
+          "next": "garage"
         }
       ]
     },
@@ -236,7 +236,7 @@
           "add_items": [],
           "remove_items": [],
           "flags": ["shared water with the family in the minivan"],
-          "next": "overpass"
+          "next": "walkers"
         }
       ]
     },
@@ -373,26 +373,26 @@
           "next": "diner"
         },
         {
-          "label": "Take the old road along the river",
-          "detail": "Wet, dark, and probably washed out somewhere.",
+          "label": "Take the old road down to the crossroads",
+          "detail": "The old road runs straight to the one lit letter of the diner sign.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 11, "hours": 4, "energy": -10},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "bridge"
+          "next": "diner"
         },
         {
-          "label": "Cut across the fields",
-          "detail": "A chimney is a promise of something warm.",
+          "label": "Follow the lights down from the overpass",
+          "detail": "Every path down the valley meets at the crossroads.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 4, "hours": 1, "energy": -5, "health": -1},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "fields"
+          "next": "diner"
         }
       ]
     },
@@ -412,15 +412,15 @@
           "next": "farmhouse"
         },
         {
-          "label": "Head for the one lit letter of the diner sign",
-          "detail": "The crossroads is closer than the chimney.",
+          "label": "Cut across the ditch to the farmhouse",
+          "detail": "Warm air, a lit window, people inside.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 8, "hours": 3, "energy": -8, "morale": 1},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "diner"
+          "next": "farmhouse"
         },
         {
           "label": "Keep to the tree line above the river",
@@ -451,7 +451,7 @@
           "next": "dinerfight"
         },
         {
-          "label": "Trade your dead phone for supplies",
+          "label": "Trade your dead phone for a bowl and sit down",
           "detail": "It is only a brick now. The owner wants it for the parts.",
           "motor_vehicle": false,
           "requires": [],
@@ -459,18 +459,18 @@
           "add_items": [],
           "remove_items": ["a dead phone"],
           "flags": [],
-          "next": "farmhouse"
+          "next": "dinerfight"
         },
         {
-          "label": "Take the map and the river road",
-          "detail": "Less company. Shorter route.",
+          "label": "Take the map and rest by the window",
+          "detail": "Less company, but the food is hot and the road can wait.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 10, "hours": 3, "energy": -8, "morale": 2},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "bridge"
+          "next": "dinerfight"
         }
       ]
     },
@@ -519,14 +519,14 @@
       "choices": [
         {
           "label": "Unlock the toolbox with the brass key",
-          "detail": "A chance at real tools. The key will be gone.",
+          "detail": "A chance at real tools. Then cut across the fields.",
           "motor_vehicle": false,
           "requires": ["brass key"],
           "effects": {"miles": 3, "hours": 1, "energy": -3, "morale": 4},
           "add_items": ["crowbar"],
           "remove_items": [],
           "flags": ["opened the utility truck toolbox"],
-          "next": "truckstop"
+          "next": "fields"
         },
         {
           "label": "Take the water jug and walk on",
@@ -540,15 +540,15 @@
           "next": "bridge"
         },
         {
-          "label": "Follow the work orders to the truck stop",
-          "detail": "The route sheet names a place eight miles south. Maybe a ride.",
+          "label": "Follow the work orders and cut across the fields",
+          "detail": "The route sheet names a place eight miles south, past the fields.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 14, "hours": 4, "energy": -10, "morale": 1},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "truckstop"
+          "next": "fields"
         }
       ]
     },
@@ -568,15 +568,15 @@
           "next": "bridge"
         },
         {
-          "label": "Ask about the truck stop pickup",
-          "detail": "Directions, and a shortcut along the utility road.",
+          "label": "Ask the way, then head for the river bridge",
+          "detail": "Hazel knows the road. The bridge is the only way across.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 9, "hours": 3, "energy": -8, "morale": 2},
           "add_items": [],
           "remove_items": [],
           "flags": ["knows about the pickup at the truck stop"],
-          "next": "truckstop"
+          "next": "bridge"
         },
         {
           "label": "Keep to yourself and press on to the river",
@@ -657,15 +657,15 @@
           "next": "church"
         },
         {
-          "label": "Follow the river road toward the truck stop",
-          "detail": "Skip the church. The pickup is south of here.",
+          "label": "Follow the river road up to the church door",
+          "detail": "The steeple is close and the basement windows glow.",
           "motor_vehicle": false,
           "requires": [],
           "effects": {"miles": 9, "hours": 3, "energy": -7},
           "add_items": [],
           "remove_items": [],
           "flags": [],
-          "next": "truckstop"
+          "next": "church"
         }
       ]
     },
